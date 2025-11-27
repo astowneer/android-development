@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import androidx.compose.foundation.lazy.items
 import androidx.navigation.compose.rememberNavController
+import com.example.lab1.ui.screens.chat.ChatScreen
+import com.example.lab1.ui.screens.history.HistoryScreen
 import com.example.lab1.ui.theme.Lab1Theme
 
 
@@ -115,106 +117,6 @@ fun Lab1App() {
                 AppDestinations.HISTORY -> HistoryScreen(
                     modifier = Modifier.padding(innerPadding),
                 )
-            }
-        }
-    }
-}
-
-@Composable()
-fun ChatScreen(modifier: Modifier = Modifier) {
-    var userInput by remember { mutableStateOf("") }
-    var lastMessage by remember { mutableStateOf("What can I help with?") }
-    var messageSent by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalAlignment = if (messageSent) Alignment.Start else Alignment.CenterHorizontally,
-            verticalArrangement = if (messageSent) Arrangement.Top else Arrangement.Center
-        ) {
-            Text(
-                text = lastMessage,
-                style = if (messageSent) MaterialTheme.typography.bodySmall else MaterialTheme.typography.headlineLarge
-            )
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .imePadding(),
-        ) {
-            TextField(
-                value = userInput,
-                onValueChange = { userInput = it },
-                placeholder = { Text("Type your message...") },
-                modifier = Modifier.weight(1f),
-                trailingIcon = {
-                    IconButton(
-                        onClick = {
-                            if (userInput.isNotBlank()) {
-                                lastMessage = userInput
-                                userInput = ""
-                                messageSent = true
-                            }
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Send,
-                            contentDescription = "Send",
-                            tint = Color.Black
-                        )
-                    }
-                }
-            )
-        }
-    }
-}
-
-fun String.truncateChars(maxChars: Int): String {
-    return if (this.length <= maxChars) this
-    else this.take(maxChars) + "…"
-}
-
-@Composable
-fun HistoryScreen(
-    modifier: Modifier = Modifier,
-) {
-    val chatHistory = listOf(
-        "У мене rememberSaveable втрачає значення після переходу між екранами.",
-        "Чи потрібно використовувати StateFlow замість LiveData для оновлень UI?",
-        "Як відслідковувати стани у Compose при зміні навігації?"
-    )
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(chatHistory) { title ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFE0E0E0)
-                )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.Start
-                ) {
-                    Text(text = title.truncateChars(50))
-                }
             }
         }
     }
