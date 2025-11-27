@@ -15,21 +15,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable()
-fun ChatScreen(modifier: Modifier = Modifier) {
-    var userInput by remember { mutableStateOf("") }
-    var lastMessage by remember { mutableStateOf("What can I help with?") }
-    var messageSent by remember { mutableStateOf(false) }
-
+fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = viewModel()) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -40,12 +33,13 @@ fun ChatScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            horizontalAlignment = if (messageSent) Alignment.Start else Alignment.CenterHorizontally,
-            verticalArrangement = if (messageSent) Arrangement.Top else Arrangement.Center
+            horizontalAlignment = if (viewModel.messageSent) Alignment.Start else Alignment.CenterHorizontally,
+            verticalArrangement = if (viewModel.messageSent) Arrangement.Top else Arrangement.Center
         ) {
             Text(
-                text = lastMessage,
-                style = if (messageSent) MaterialTheme.typography.bodySmall else MaterialTheme.typography.headlineLarge
+                text = viewModel.lastMessage,
+                style = if (viewModel.messageSent) MaterialTheme.typography.bodySmall
+                else MaterialTheme.typography.headlineLarge
             )
         }
 
@@ -55,18 +49,14 @@ fun ChatScreen(modifier: Modifier = Modifier) {
                 .imePadding(),
         ) {
             TextField(
-                value = userInput,
-                onValueChange = { userInput = it },
+                value = viewModel.userInput,
+                onValueChange = { viewModel.onUserInputChange(it) },
                 placeholder = { Text("Type your message...") },
                 modifier = Modifier.weight(1f),
                 trailingIcon = {
                     IconButton(
                         onClick = {
-                            if (userInput.isNotBlank()) {
-                                lastMessage = userInput
-                                userInput = ""
-                                messageSent = true
-                            }
+                            viewModel.sendMessage()
                         }
                     ) {
                         Icon(
