@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -23,6 +24,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
+import androidx.compose.foundation.lazy.items
 import androidx.navigation.compose.rememberNavController
 import com.example.lab1.ui.theme.Lab1Theme
 
@@ -109,9 +113,7 @@ fun Lab1App() {
                 AppDestinations.CHAT -> ChatScreen(modifier = Modifier.padding(innerPadding))
 
                 AppDestinations.HISTORY -> HistoryScreen(
-                    navController = navController,
                     modifier = Modifier.padding(innerPadding),
-                    onDestinationChange = { newDestination -> currentDestination = newDestination }
                 )
             }
         }
@@ -175,9 +177,47 @@ fun ChatScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable()
-fun HistoryScreen(navController: NavController, modifier: Modifier, onDestinationChange: (AppDestinations) -> Unit) {
+fun String.truncateChars(maxChars: Int): String {
+    return if (this.length <= maxChars) this
+    else this.take(maxChars) + "…"
+}
 
+@Composable
+fun HistoryScreen(
+    modifier: Modifier = Modifier,
+) {
+    val chatHistory = listOf(
+        "У мене rememberSaveable втрачає значення після переходу між екранами.",
+        "Чи потрібно використовувати StateFlow замість LiveData для оновлень UI?",
+        "Як відслідковувати стани у Compose при зміні навігації?"
+    )
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(chatHistory) { title ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFE0E0E0)
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.Start
+                ) {
+                    Text(text = title.truncateChars(50))
+                }
+            }
+        }
+    }
 }
 
 enum class AppDestinations(
