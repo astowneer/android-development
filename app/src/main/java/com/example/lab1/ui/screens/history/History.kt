@@ -16,24 +16,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.lab1.utils.truncateChars
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun HistoryScreen(
     modifier: Modifier = Modifier,
+    viewModel: ChatHistoryViewModel = viewModel()
 ) {
-    val chatHistory = listOf(
-        "У мене rememberSaveable втрачає значення після переходу між екранами.",
-        "Чи потрібно використовувати StateFlow замість LiveData для оновлень UI?",
-        "Як відслідковувати стани у Compose при зміні навігації?"
-    )
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(chatHistory) { title ->
+        items(viewModel.chatHistory) { title ->
             Card(
                 modifier = Modifier
                     .fillMaxWidth(),
