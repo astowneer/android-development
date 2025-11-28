@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
@@ -20,11 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.lab1.model.ChatItem
+import com.example.lab1.ui.screens.history.AssistantMessageItem
+import com.example.lab1.ui.screens.history.ChatHistoryViewModel
+import com.example.lab1.ui.screens.history.UserMessageItem
 
 sealed class ChatRoutes(val route: String) {
     data object Main : ChatRoutes("chat_main")
@@ -46,6 +52,13 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
             )
         }
 
+        composable("chat/{chatId}") { backStackEntry ->
+            val chatId = backStackEntry.arguments?.getString("chatId")?.toIntOrNull() ?: 0
+            ExisitingChatScreen(
+                chatId = chatId
+            )
+        }
+
         composable(ChatRoutes.Profile.route) {
             ChatProfileScreen(
                 onGoToDetails = { navController.navigate(ChatRoutes.Details.route) }
@@ -58,6 +71,22 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
     }
 }
 
+@Composable()
+fun ExisitingChatScreen(chatId: Int, viewModel: ChatHistoryViewModel = viewModel()) {
+    val chatHistory = viewModel.getChatHistory(chatId)
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(chatHistory) { item ->
+            when (item) {
+                is ChatItem.User -> UserMessageItem(item.message)
+                is ChatItem.Assistant -> AssistantMessageItem(item.message)
+            }
+        }
+    }
+}
 
 @Composable()
 fun ChatMainScreen(modifier: Modifier, onGoToProfile: () -> Unit, viewModel: ChatViewModel = viewModel()) {
