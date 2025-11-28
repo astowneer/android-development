@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.example.lab1.model.ChatItem
 import com.example.lab1.model.ChatMessage
 import com.example.lab1.model.ChatOverview
+import com.example.lab1.model.GeneratedImage
 import com.example.lab1.model.Recommendation
 import com.example.lab1.model.UserMessage
 
@@ -37,6 +38,13 @@ class ChatHistoryViewModel : ViewModel() {
         Recommendation("Jetpack Compose", "Build modern UI using Compose"),
         Recommendation("Android Architecture", "Master MVVM, Clean Architecture, Modules"),
         Recommendation("Coroutines", "Write clean concurrent code with ease")
+    )
+
+    val lastGeneratedImages = listOf(
+        GeneratedImage(1, "https://picsum.photos/200/200?random=1"),
+        GeneratedImage(2, "https://picsum.photos/200/200?random=2"),
+        GeneratedImage(3, "https://picsum.photos/200/200?random=3"),
+        GeneratedImage(4, "https://picsum.photos/200/200?random=4")
     )
 
     fun getChatHistory(chatId: Int): List<ChatItem> {

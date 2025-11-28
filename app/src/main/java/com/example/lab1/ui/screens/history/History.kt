@@ -3,11 +3,11 @@ package com.example.lab1.ui.screens.history
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -19,12 +19,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.example.lab1.utils.truncateChars
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.lab1.model.ChatMessage
 import com.example.lab1.model.ChatOverview
+import com.example.lab1.model.GeneratedImage
 import com.example.lab1.model.Recommendation
 import com.example.lab1.model.UserMessage
 
@@ -58,6 +61,21 @@ fun HistoryScreen(
 
         item {
             Text(
+                "Generated images",
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(viewModel.lastGeneratedImages) { img ->
+                    GeneratedImageCard(img)
+                }
+            }
+        }
+
+        item {
+            Text(
                 "History",
                 modifier = Modifier
                     .padding(vertical = 8.dp),
@@ -69,6 +87,23 @@ fun HistoryScreen(
                 navController.navigate("chat/${chat.id}")
             }
         }
+    }
+}
+
+@Composable
+fun GeneratedImageCard(item: GeneratedImage) {
+    Card(
+        modifier = Modifier
+            .size(120.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFEFEFEF))
+    ) {
+        AsyncImage(
+            model = item.imageUrl,
+            contentDescription = item.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 
