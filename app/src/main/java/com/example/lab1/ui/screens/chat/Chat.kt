@@ -34,6 +34,7 @@ import com.example.lab1.ui.screens.history.UserMessageItem
 
 sealed class ChatRoutes(val route: String) {
     data object Main : ChatRoutes("chat_main")
+    data object ExistingChat : ChatRoutes("chat/{chatId}")
     data object Profile : ChatRoutes("chat_profile")
     data object Details : ChatRoutes("chat_details")
 }
@@ -52,7 +53,7 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
             )
         }
 
-        composable("chat/{chatId}") { backStackEntry ->
+        composable(ChatRoutes.ExistingChat.route) { backStackEntry ->
             val chatId = backStackEntry.arguments?.getString("chatId")?.toIntOrNull() ?: 0
             ExisitingChatScreen(
                 chatId = chatId
