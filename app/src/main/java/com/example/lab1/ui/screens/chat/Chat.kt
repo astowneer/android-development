@@ -8,21 +8,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material3.Button
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.getValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 
 @Composable()
-fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = viewModel()) {
+fun ChatMainScreen(modifier: Modifier, onGoToProfile: () -> Unit, viewModel: ChatViewModel = viewModel()) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -41,6 +54,10 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = viewMod
                 style = if (viewModel.messageSent) MaterialTheme.typography.bodySmall
                 else MaterialTheme.typography.headlineLarge
             )
+        }
+
+        Button(onClick = onGoToProfile, modifier = Modifier.padding(top = 16.dp)) {
+            Text("Profile")
         }
 
         Row(
@@ -70,3 +87,58 @@ fun ChatScreen(modifier: Modifier = Modifier, viewModel: ChatViewModel = viewMod
         }
     }
 }
+
+sealed class ChatRoutes(val route: String) {
+    data object Main : ChatRoutes("chat_main")
+    data object Profile : ChatRoutes("chat_profile")
+    data object Details : ChatRoutes("chat_details")
+}
+
+@Composable
+fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier) {
+    NavHost(
+        navController = navController,
+        startDestination = ChatRoutes.Main.route,
+        modifier = modifier
+    ) {
+        composable(ChatRoutes.Main.route) {
+            ChatMainScreen(
+                modifier = modifier,
+                onGoToProfile = { navController.navigate(ChatRoutes.Profile.route) }
+            )
+        }
+
+        composable(ChatRoutes.Profile.route) {
+            ChatProfileScreen(
+                onGoToDetails = { navController.navigate(ChatRoutes.Details.route) }
+            )
+        }
+
+        composable(ChatRoutes.Details.route) {
+            ChatDetailsScreen()
+        }
+    }
+}
+
+@Composable
+fun ChatProfileScreen(onGoToDetails: () -> Unit) {
+    Column(Modifier.padding(16.dp)) {
+        Text("Profile", style = MaterialTheme.typography.titleLarge)
+        Text("Your name: Vladyslav", style = MaterialTheme.typography.titleLarge)
+        Text("Your last name: Drobidko", style = MaterialTheme.typography.titleLarge)
+
+        Button(onClick = onGoToDetails, modifier = Modifier.padding(top = 16.dp)) {
+            Text("Details")
+        }
+    }
+}
+
+@Composable
+fun ChatDetailsScreen() {
+    Column(Modifier.padding(16.dp)) {
+        Text("Your prefference", style = MaterialTheme.typography.titleLarge)
+        Text("Your theme: white", style = MaterialTheme.typography.titleLarge)
+        Text("Base prompt: You are android developer", style = MaterialTheme.typography.titleLarge)
+    }
+}
+

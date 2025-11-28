@@ -26,10 +26,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.lab1.ui.screens.chat.ChatScreen
 import com.example.lab1.ui.screens.history.HistoryScreen
 import com.example.lab1.ui.theme.Lab1Theme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,29 +71,25 @@ fun Lab1App() {
             }
         }
     ) {
-        val canGoBack = navController.previousBackStackEntry != null
-
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
                     title = { Text(textTitle) },
                     navigationIcon = {
-                        if (canGoBack) {
                             IconButton(onClick = { navController.navigateUp() }) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = "Back"
                                 )
                             }
-                        }
                     }
                 )
             }
         ) { innerPadding ->
 
             when (currentDestination) {
-                AppDestinations.CHAT -> ChatScreen(modifier = Modifier.padding(innerPadding))
+                AppDestinations.CHAT -> ChatScreen(navController = navController, modifier = Modifier.padding(innerPadding))
 
                 AppDestinations.HISTORY -> HistoryScreen(
                     modifier = Modifier.padding(innerPadding),
