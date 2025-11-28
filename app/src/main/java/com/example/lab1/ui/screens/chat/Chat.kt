@@ -175,11 +175,23 @@ private fun ProfileField(label: String, value: String) {
 }
 
 @Composable
-fun ChatDetailsScreen() {
-    Column(Modifier.padding(16.dp)) {
-        Text("Your prefference", style = MaterialTheme.typography.titleLarge)
-        Text("Your theme: white", style = MaterialTheme.typography.titleLarge)
-        Text("Base prompt: You are android developer", style = MaterialTheme.typography.titleLarge)
+fun ChatDetailsScreen(
+    theme: String = "White",
+    basePrompt: String = "You are an Android developer"
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "Your Preferences",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        ProfileField(label = "Theme", value = theme)
+        ProfileField(label = "Base Prompt", value = basePrompt)
     }
 }
 
