@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.example.lab1.model.ChatItem
 import com.example.lab1.model.ChatMessage
 import com.example.lab1.model.ChatOverview
+import com.example.lab1.model.Recommendation
 import com.example.lab1.model.UserMessage
 
 class ChatHistoryViewModel : ViewModel() {
@@ -29,6 +30,13 @@ class ChatHistoryViewModel : ViewModel() {
             ChatItem.User(UserMessage(4, "How are you?")),
             ChatItem.Assistant(ChatMessage(4, "I'm fine, thank you!"))
         )
+    )
+
+    val recommendations = listOf(
+        Recommendation("Learn Kotlin", "Improve your Kotlin skills with hands-on projects"),
+        Recommendation("Jetpack Compose", "Build modern UI using Compose"),
+        Recommendation("Android Architecture", "Master MVVM, Clean Architecture, Modules"),
+        Recommendation("Coroutines", "Write clean concurrent code with ease")
     )
 
     fun getChatHistory(chatId: Int): List<ChatItem> {
