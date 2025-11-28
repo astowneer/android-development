@@ -3,6 +3,7 @@ package com.example.lab1.ui.screens.chat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -33,6 +34,39 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+
+sealed class ChatRoutes(val route: String) {
+    data object Main : ChatRoutes("chat_main")
+    data object Profile : ChatRoutes("chat_profile")
+    data object Details : ChatRoutes("chat_details")
+}
+
+@Composable
+fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier) {
+    NavHost(
+        navController = navController,
+        startDestination = ChatRoutes.Main.route,
+        modifier = modifier
+    ) {
+        composable(ChatRoutes.Main.route) {
+            ChatMainScreen(
+                modifier = modifier,
+                onGoToProfile = { navController.navigate(ChatRoutes.Profile.route) }
+            )
+        }
+
+        composable(ChatRoutes.Profile.route) {
+            ChatProfileScreen(
+                onGoToDetails = { navController.navigate(ChatRoutes.Details.route) }
+            )
+        }
+
+        composable(ChatRoutes.Details.route) {
+            ChatDetailsScreen()
+        }
+    }
+}
+
 
 @Composable()
 fun ChatMainScreen(modifier: Modifier, onGoToProfile: () -> Unit, viewModel: ChatViewModel = viewModel()) {
@@ -88,48 +122,55 @@ fun ChatMainScreen(modifier: Modifier, onGoToProfile: () -> Unit, viewModel: Cha
     }
 }
 
-sealed class ChatRoutes(val route: String) {
-    data object Main : ChatRoutes("chat_main")
-    data object Profile : ChatRoutes("chat_profile")
-    data object Details : ChatRoutes("chat_details")
-}
-
 @Composable
-fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier) {
-    NavHost(
-        navController = navController,
-        startDestination = ChatRoutes.Main.route,
-        modifier = modifier
+fun ChatProfileScreen(
+    profileName: String = "Vladyslav",
+    profileLastName: String = "Drobidko",
+    profileEmail: String? = null,
+    onGoToDetails: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        composable(ChatRoutes.Main.route) {
-            ChatMainScreen(
-                modifier = modifier,
-                onGoToProfile = { navController.navigate(ChatRoutes.Profile.route) }
-            )
+        Text(
+            text = "Profile",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        ProfileField(label = "First Name", value = profileName)
+        ProfileField(label = "Last Name", value = profileLastName)
+
+        profileEmail?.let {
+            ProfileField(label = "Email", value = it)
         }
 
-        composable(ChatRoutes.Profile.route) {
-            ChatProfileScreen(
-                onGoToDetails = { navController.navigate(ChatRoutes.Details.route) }
-            )
-        }
+        Spacer(modifier = Modifier.weight(1f))
 
-        composable(ChatRoutes.Details.route) {
-            ChatDetailsScreen()
+        Button(
+            onClick = onGoToDetails,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("More Details")
         }
     }
 }
 
 @Composable
-fun ChatProfileScreen(onGoToDetails: () -> Unit) {
-    Column(Modifier.padding(16.dp)) {
-        Text("Profile", style = MaterialTheme.typography.titleLarge)
-        Text("Your name: Vladyslav", style = MaterialTheme.typography.titleLarge)
-        Text("Your last name: Drobidko", style = MaterialTheme.typography.titleLarge)
-
-        Button(onClick = onGoToDetails, modifier = Modifier.padding(top = 16.dp)) {
-            Text("Details")
-        }
+private fun ProfileField(label: String, value: String) {
+    Column {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
