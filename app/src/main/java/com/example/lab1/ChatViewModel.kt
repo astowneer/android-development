@@ -95,6 +95,13 @@ class Chat2ViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun deleteChat(chat: Chat) {
+        viewModelScope.launch {
+            repo.deleteChat(chat)
+            loadChats()
+        }
+    }
+
     private fun loadMessages(chatId: Int) {
         viewModelScope.launch {
             _messages.value = repo.getMessages(chatId).reversed()

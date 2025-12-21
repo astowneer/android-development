@@ -3,6 +3,7 @@ package com.example.lab1.ui.screens.history
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,8 +14,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,9 +103,15 @@ fun HistoryScreen(
         }
 
         items(chats) { chat ->
-            ChatOverviewItem(chat) {
-                navController.navigate("chat/${chat.id}")
-            }
+            ChatOverviewItem(
+                chat = chat,
+                onOpen = {
+                    navController.navigate("chat/${chat.id}")
+                },
+                onDelete = {
+                    viewModel.deleteChat(chat)
+                }
+            )
         }
 
 //        items(viewModel.chatOverviews) { chat ->
@@ -148,20 +159,65 @@ fun RecommendationCard(item: Recommendation) {
     }
 }
 
+//@Composable
+//fun ChatOverviewItem(  chat: Chat,
+//                       onOpen: () -> Unit,
+//                       onDelete: () -> Unit) {
+//    Card(
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .padding(8.dp),
+//        shape = RoundedCornerShape(16.dp),
+//        colors = CardDefaults.cardColors(containerColor = Color(0xFFE0E0E0))
+//    ) {
+//        Text(
+//            text = "${chat.title}\n",
+//            modifier = Modifier
+//                .weight(1f)
+//                .clickable { onOpen() }
+//        )
+//
+//        IconButton(onClick = onDelete) {
+//            Icon(
+//                imageVector = Icons.Default.Delete,
+//                contentDescription = "Delete chat"
+//            )
+//        }
+//    }
+//}
+
 @Composable
-fun ChatOverviewItem(chat: Chat, onClick: () -> Unit) {
+fun ChatOverviewItem(
+    chat: Chat,
+    onOpen: () -> Unit,
+    onDelete: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp)
-            .clickable { onClick() },
+            .padding(8.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFE0E0E0))
     ) {
-        Text(
-            text = "${chat.title}\n",
-            modifier = Modifier.padding(16.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Text(
+                text = chat.title,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onOpen() }
+            )
+
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete chat"
+                )
+            }
+        }
     }
 }
 
