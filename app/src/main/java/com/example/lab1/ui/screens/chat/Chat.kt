@@ -114,7 +114,11 @@ fun ChatMainScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("") },
+                title = {
+                    Button(onClick = onGoToProfile, modifier = Modifier.padding(top = 16.dp)) {
+                        Text("Profile")
+                    }
+                },
                 actions = {
                     IconButton(
                         onClick = {
