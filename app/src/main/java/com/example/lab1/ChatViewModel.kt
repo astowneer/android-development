@@ -10,8 +10,11 @@ import com.example.lab1.entity.MessageEntity
 import com.example.lab1.model.Chat
 import com.example.lab1.model.ChatOverview
 import com.example.lab1.model.ChatRequest
+import com.example.lab1.model.GeneratedImage
 import com.example.lab1.model.Message
+import com.example.lab1.model.Recommendation
 import com.example.lab1.repository.ChatRepository
+import com.example.lab1.repository.RecommendationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -27,6 +30,16 @@ class Chat2ViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _chatOverviews = MutableStateFlow<List<Chat>>(emptyList())
     val chatOverviews: StateFlow<List<Chat>> = _chatOverviews
+
+    private val recommendationRepo = RecommendationRepository()
+    private val _recommendations =
+        MutableStateFlow<List<Recommendation>>(emptyList())
+
+    val recommendations: StateFlow<List<Recommendation>> = _recommendations
+
+    fun loadRecommendations() {
+        _recommendations.value = recommendationRepo.getRecommendations()
+    }
 
     fun deleteMessage(message: Message) {
         viewModelScope.launch {
