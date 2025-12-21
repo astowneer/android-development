@@ -37,7 +37,6 @@ import com.example.lab1.Chat2ViewModel
 import com.example.lab1.entity.ChatEntity
 import com.example.lab1.model.ChatItem
 import com.example.lab1.ui.screens.history.AssistantMessageItem
-import com.example.lab1.ui.screens.history.ChatHistoryViewModel
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CardDefaults
