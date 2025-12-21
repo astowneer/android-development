@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.lab1.entity.ChatEntity
 import com.example.lab1.entity.MessageEntity
 import com.example.lab1.model.Chat
+import com.example.lab1.model.ChatOverview
 import com.example.lab1.model.Message
 import com.example.lab1.repository.ChatRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -125,6 +126,21 @@ private val _chatId = MutableStateFlow<Int?>(null)
     private fun loadMessages(chatId: Int) {
         viewModelScope.launch {
             _messages.value = repo.getMessages(chatId).reversed()
+        }
+    }
+
+    private val _chatOverviews = MutableStateFlow<List<Chat>>(emptyList())
+    val chatOverviews: StateFlow<List<Chat>> = _chatOverviews
+
+    fun loadChats() {
+        viewModelScope.launch {
+            val chats = repo.getAllChats()
+            _chatOverviews.value = chats.map { chat ->
+                Chat(
+                    id = chat.id,
+                    title = chat.title
+                )
+            }
         }
     }
 }

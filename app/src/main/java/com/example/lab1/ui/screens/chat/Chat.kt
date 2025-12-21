@@ -73,8 +73,10 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
 
         composable(ChatRoutes.ExistingChat.route) { backStackEntry ->
             val chatId = backStackEntry.arguments?.getString("chatId")?.toIntOrNull() ?: 0
-            ExisitingChatScreen(
-                chatId = chatId
+            ChatMainScreen(
+                modifier = modifier,
+                onGoToProfile = { navController.navigate(ChatRoutes.Profile.route) },
+                existingChatId = chatId
             )
         }
 
@@ -94,6 +96,7 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
 fun ExisitingChatScreen(chatId: Int, viewModel: ChatHistoryViewModel = viewModel()) {
     val chatHistory = viewModel.getChatHistory(chatId)
 
+    Text(text = "Chat ID: $chatId")
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
