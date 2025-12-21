@@ -14,6 +14,7 @@ import com.example.lab1.model.GeneratedImage
 import com.example.lab1.model.Message
 import com.example.lab1.model.Recommendation
 import com.example.lab1.repository.ChatRepository
+import com.example.lab1.repository.GeneratedImagesRepository
 import com.example.lab1.repository.RecommendationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +40,15 @@ class Chat2ViewModel(application: Application) : AndroidViewModel(application) {
 
     fun loadRecommendations() {
         _recommendations.value = recommendationRepo.getRecommendations()
+    }
+
+    private val generatedImagesRepo = GeneratedImagesRepository()
+    private val _generatedImages =
+        MutableStateFlow<List<GeneratedImage>>(emptyList())
+
+    val generatedImages: StateFlow<List<GeneratedImage>> = _generatedImages
+    fun loadGeneratedImages() {
+        _generatedImages.value = generatedImagesRepo.getLastGeneratedImages()
     }
 
     fun deleteMessage(message: Message) {

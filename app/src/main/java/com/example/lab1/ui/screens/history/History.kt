@@ -55,10 +55,11 @@ fun HistoryScreen(
     LaunchedEffect(Unit) {
         viewModel.loadChats()
         viewModel.loadRecommendations()
+        viewModel.loadGeneratedImages()
     }
 
     val recommendations by viewModel.recommendations.collectAsState()
-
+    val generatedImages by viewModel.generatedImages.collectAsState()
 
     val chats by viewModel.chatOverviews.collectAsState()
 
@@ -73,15 +74,15 @@ fun HistoryScreen(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
-//            LazyRow(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .padding(bottom = 16.dp)
-//            ) {
-//                items(viewModel.recommendations) { rec ->
-//                    RecommendationCard(rec)
-//                }
-//            }
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp)
+            ) {
+                items(recommendations) { rec ->
+                    RecommendationCard(rec)
+                }
+            }
         }
 
         item {
@@ -93,7 +94,7 @@ fun HistoryScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(recommendations) { img ->
+                items(generatedImages) { img ->
                     GeneratedImageCard(img)
                 }
             }
@@ -128,7 +129,7 @@ fun HistoryScreen(
 }
 
 @Composable
-fun GeneratedImageCard(item: Recommendation) {
+fun GeneratedImageCard(item: GeneratedImage) {
     Card(
         modifier = Modifier
             .size(120.dp),
@@ -144,25 +145,25 @@ fun GeneratedImageCard(item: Recommendation) {
     }
 }
 
-//@Composable
-//fun RecommendationCard(item: Recommendation) {
-//    Card(
-//        modifier = Modifier
-//            .width(220.dp)
-//            .height(120.dp)
-//            .padding(end = 12.dp),
-//        shape = RoundedCornerShape(16.dp),
-//        colors = CardDefaults.cardColors(containerColor = Color(0xFFD0F0FD))
-//    ) {
-//        Column(modifier = Modifier.padding(16.dp)) {
-//            Text(text = item.title.truncateChars(20))
-//            Text(
-//                text = item.description.truncateChars(40),
-//                modifier = Modifier.padding(top = 4.dp)
-//            )
-//        }
-//    }
-//}
+@Composable
+fun RecommendationCard(item: Recommendation) {
+    Card(
+        modifier = Modifier
+            .width(220.dp)
+            .height(120.dp)
+            .padding(end = 12.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFD0F0FD))
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = item.title.truncateChars(20))
+            Text(
+                text = item.description.truncateChars(40),
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+    }
+}
 
 //@Composable
 //fun ChatOverviewItem(  chat: Chat,
