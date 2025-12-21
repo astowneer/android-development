@@ -4,10 +4,12 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.lab1.api.RetrofitClient
 import com.example.lab1.entity.ChatEntity
 import com.example.lab1.entity.MessageEntity
 import com.example.lab1.model.Chat
 import com.example.lab1.model.ChatOverview
+import com.example.lab1.model.ChatRequest
 import com.example.lab1.model.Message
 import com.example.lab1.repository.ChatRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,10 +110,22 @@ private val _chatId = MutableStateFlow<Int?>(null)
 
             kotlinx.coroutines.delay(1000)
 
-            val assistantReply = generateMockReply(text)
-            repo.addMessage(
-                Message(chatId = id, text = assistantReply, isUser = false)
+//            val assistantReply = generateMockReply(text)
+//            repo.addMessage(
+//                Message(chatId = id, text = assistantReply, isUser = false)
+//            )
+            val response = RetrofitClient.api.sendMessage(
+                ChatRequest(message = text)
             )
+
+            repo.addMessage(
+                Message(
+                    chatId = id,
+                    text = response.reply,
+                    isUser = false
+                )
+            )
+
             loadMessages(id)
         }
     }
