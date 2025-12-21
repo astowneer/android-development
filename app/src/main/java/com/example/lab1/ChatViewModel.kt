@@ -4,83 +4,49 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.lab1.api.RetrofitClient
 import com.example.lab1.entity.ChatEntity
 import com.example.lab1.entity.MessageEntity
 import com.example.lab1.model.Chat
 import com.example.lab1.model.ChatOverview
+import com.example.lab1.model.ChatRequest
+import com.example.lab1.model.GeneratedImage
 import com.example.lab1.model.Message
+import com.example.lab1.model.Recommendation
 import com.example.lab1.repository.ChatRepository
+import com.example.lab1.repository.RecommendationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class Chat2ViewModel(application: Application) : AndroidViewModel(application) {
     private val repo : ChatRepository = (application as MyApp).appRepository;
-//    private val _chats = MutableStateFlow<List<Chat>>(emptyList())
-//    val chats: StateFlow<List<Chat>> = _chats
-//
-//    private val _messages = MutableStateFlow<List<Message>>(emptyList())
-//    val messages: StateFlow<List<Message>> = _messages
-//
-//    fun loadMessages(chatId: Int) {
-//        viewModelScope.launch {
-//            _messages.value = repo.getMessages(chatId).reversed()
-//        }
-//    }
-////
-//    fun sendMessage(chatId: Int, text: String, isUser: Boolean = true) {
-//        viewModelScope.launch {
-//            repo.addMessage(
-//                Message(chatId = chatId, text = text, isUser = isUser)
-//            )
-//            loadMessages(chatId)
-//        }
-//    }
-//
+
+    private val _chatId = MutableStateFlow<Int?>(null)
+    val chatId: StateFlow<Int?> = _chatId
+
+    private val _messages = MutableStateFlow<List<Message>>(emptyList())
+    val messages: StateFlow<List<Message>> = _messages
+
+    private val _chatOverviews = MutableStateFlow<List<Chat>>(emptyList())
+    val chatOverviews: StateFlow<List<Chat>> = _chatOverviews
+
+    private val recommendationRepo = RecommendationRepository()
+    private val _recommendations =
+        MutableStateFlow<List<Recommendation>>(emptyList())
+
+    val recommendations: StateFlow<List<Recommendation>> = _recommendations
+
+    fun loadRecommendations() {
+        _recommendations.value = recommendationRepo.getRecommendations()
+    }
+
     fun deleteMessage(message: Message) {
         viewModelScope.launch {
             repo.deleteMessage(message)
             loadMessages(_chatId.value!!)
         }
     }
-//
-//    fun updateMessage(message: Message, newText: String, chatId: Int) {
-//        viewModelScope.launch {
-//            repo.updateMessage(message.copy(text = newText))
-//            loadMessages(chatId)
-//        }
-//    }
-//
-//    fun loadChats() {
-//        viewModelScope.launch {
-//            _chats.value = repo.getAllChats()
-//        }
-//    }
-//
-//    fun addChat(title: String) {
-//        viewModelScope.launch {
-//            repo.addChat(Chat(title = title))
-//            loadChats()
-//        }
-//    }
-//
-//    fun deleteChat(chat: Chat) {
-//        viewModelScope.launch {
-//            repo.deleteChat(chat)
-//            loadChats()
-//        }
-//    }
-//
-//    fun addMessage(chatId: Int, text: String, isUser: Boolean) {
-//        viewModelScope.launch {
-//            repo.addMessage(Message(chatId = chatId, text = text, isUser = isUser))
-//        }
-//    }
-private val _chatId = MutableStateFlow<Int?>(null)
-    val chatId: StateFlow<Int?> = _chatId
-
-    private val _messages = MutableStateFlow<List<Message>>(emptyList())
-    val messages: StateFlow<List<Message>> = _messages
 
     fun initChat(existingChatId: Int?) {
         _chatId.value = existingChatId
@@ -105,11 +71,30 @@ private val _chatId = MutableStateFlow<Int?>(null)
             )
 
             loadMessages(id)
+
+            kotlinx.coroutines.delay(1000)
+
+            val response = RetrofitClient.api.sendMessage(
+                ChatRequest(message = text)
+            )
+
+            repo.addMessage(
+                Message(
+                    chatId = id,
+                    text = response.reply,
+                    isUser = false
+                )
+            )
+
+            loadMessages(id)
         }
     }
 
     private suspend fun createNewChat(): Int {
-        val newId = repo.createChat(Chat(title = "New Chat")).toInt();
+        val random = (1000..9999).random()
+        val newId = repo.createChat(
+            Chat(title = "Chat #$random")
+        ).toInt()
         _chatId.value = newId
         return newId
     }
@@ -123,14 +108,18 @@ private val _chatId = MutableStateFlow<Int?>(null)
         }
     }
 
+    fun deleteChat(chat: Chat) {
+        viewModelScope.launch {
+            repo.deleteChat(chat)
+            loadChats()
+        }
+    }
+
     private fun loadMessages(chatId: Int) {
         viewModelScope.launch {
             _messages.value = repo.getMessages(chatId).reversed()
         }
     }
-
-    private val _chatOverviews = MutableStateFlow<List<Chat>>(emptyList())
-    val chatOverviews: StateFlow<List<Chat>> = _chatOverviews
 
     fun loadChats() {
         viewModelScope.launch {

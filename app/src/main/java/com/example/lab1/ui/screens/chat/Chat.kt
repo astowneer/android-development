@@ -1,6 +1,5 @@
 package com.example.lab1.ui.screens.chat
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +38,6 @@ import com.example.lab1.entity.ChatEntity
 import com.example.lab1.model.ChatItem
 import com.example.lab1.ui.screens.history.AssistantMessageItem
 import com.example.lab1.ui.screens.history.ChatHistoryViewModel
-import com.example.lab1.ui.screens.history.UserMessageItem
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.LaunchedEffect
@@ -92,24 +90,6 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
     }
 }
 
-@Composable()
-fun ExisitingChatScreen(chatId: Int, viewModel: ChatHistoryViewModel = viewModel()) {
-    val chatHistory = viewModel.getChatHistory(chatId)
-
-    Text(text = "Chat ID: $chatId")
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(chatHistory) { item ->
-            when (item) {
-                is ChatItem.User -> UserMessageItem(item.message)
-                is ChatItem.Assistant -> AssistantMessageItem(item.message)
-            }
-        }
-    }
-}
-
 @Composable
 fun ChatMainScreen(
     modifier: Modifier,
@@ -133,16 +113,19 @@ fun ChatMainScreen(
             reverseLayout = true
         ) {
             items(messages, key = { it.id }) { msg ->
-                MessageBubble(
-                    message = msg,
-                    onEdit = {
-                        input = msg.text
-                        editingMessageId = msg.id
-                    },
-                    onDelete = {
-                        viewModel.deleteMessage(msg)
-                    }
-                )
+                if (msg.isUser) {
+                    MessageBubble(
+                        message = msg,
+                        onEdit = {
+                            input = msg.text
+                            editingMessageId = msg.id
+                        },
+                        onDelete = {
+                            viewModel.deleteMessage(msg)
+                        }
+                    )
+                }
+                else AssistantMessageItem(msg)
             }
         }
 
@@ -315,24 +298,6 @@ fun MessageInput(
 ////        }
 ////    }
 //}
-
-@Composable
-fun ChatOverviewItem(chat: ChatEntity, onClick: () -> Unit, onDelete: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = chat.title)
-            Button(onClick = onDelete) {
-                Text("Delete")
-            }
-        }
-    }
-}
 
 @Composable
 fun ChatProfileScreen(
