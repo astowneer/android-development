@@ -17,6 +17,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -25,6 +31,8 @@ import com.example.lab1.utils.truncateChars
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.lab1.Chat2ViewModel
+import com.example.lab1.model.Chat
 import com.example.lab1.model.ChatMessage
 import com.example.lab1.model.ChatOverview
 import com.example.lab1.model.GeneratedImage
@@ -35,8 +43,14 @@ import com.example.lab1.model.UserMessage
 fun HistoryScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
-    viewModel: ChatHistoryViewModel = viewModel()
+    viewModel: Chat2ViewModel = viewModel()
 ) {
+    LaunchedEffect(Unit) {
+        viewModel.loadChats()
+    }
+
+    val chats by viewModel.chatOverviews.collectAsState()
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -48,15 +62,15 @@ fun HistoryScreen(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-            ) {
-                items(viewModel.recommendations) { rec ->
-                    RecommendationCard(rec)
-                }
-            }
+//            LazyRow(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(bottom = 16.dp)
+//            ) {
+//                items(viewModel.recommendations) { rec ->
+//                    RecommendationCard(rec)
+//                }
+//            }
         }
 
         item {
@@ -64,14 +78,14 @@ fun HistoryScreen(
                 "Generated images",
                 modifier = Modifier.padding(bottom = 8.dp)
             )
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(viewModel.lastGeneratedImages) { img ->
-                    GeneratedImageCard(img)
-                }
-            }
+//            LazyRow(
+//                horizontalArrangement = Arrangement.spacedBy(12.dp),
+//                modifier = Modifier.fillMaxWidth()
+//            ) {
+//                items(viewModel.lastGeneratedImages) { img ->
+//                    GeneratedImageCard(img)
+//                }
+//            }
         }
 
         item {
@@ -82,11 +96,17 @@ fun HistoryScreen(
             )
         }
 
-        items(viewModel.chatOverviews) { chat ->
+        items(chats) { chat ->
             ChatOverviewItem(chat) {
                 navController.navigate("chat/${chat.id}")
             }
         }
+
+//        items(viewModel.chatOverviews) { chat ->
+//            ChatOverviewItem(chat) {
+//                navController.navigate("chat/${chat.id}")
+//            }
+//        }
     }
 }
 
@@ -128,7 +148,7 @@ fun RecommendationCard(item: Recommendation) {
 }
 
 @Composable
-fun ChatOverviewItem(chat: ChatOverview, onClick: () -> Unit) {
+fun ChatOverviewItem(chat: Chat, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -138,7 +158,7 @@ fun ChatOverviewItem(chat: ChatOverview, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = Color(0xFFE0E0E0))
     ) {
         Text(
-            text = "${chat.title}\n${chat.lastMessage}",
+            text = "${chat.title}\n",
             modifier = Modifier.padding(16.dp)
         )
     }
