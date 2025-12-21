@@ -166,21 +166,6 @@ fun ChatOverviewItem(chat: Chat, onClick: () -> Unit) {
 }
 
 @Composable
-fun UserMessageItem(message: Message) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFD0F0FD))
-    ) {
-        Text(
-            text = message.text.truncateChars(200),
-            modifier = Modifier.padding(16.dp)
-        )
-    }
-}
-
-@Composable
 fun AssistantMessageItem(message: Message) {
     Card(
         modifier = Modifier
