@@ -105,6 +105,22 @@ private val _chatId = MutableStateFlow<Int?>(null)
             )
 
             loadMessages(id)
+
+            kotlinx.coroutines.delay(1000)
+
+            val assistantReply = generateMockReply(text)
+            repo.addMessage(
+                Message(chatId = id, text = assistantReply, isUser = false)
+            )
+            loadMessages(id)
+        }
+    }
+
+    private fun generateMockReply(userText: String): String {
+        return when {
+            userText.contains("привіт", ignoreCase = true) -> "Привіт! Як справи?"
+            userText.contains("гороскоп", ignoreCase = true) -> "Сьогодні тобі варто бути обережним з фінансами."
+            else -> "Цікаво, розкажи більше!"
         }
     }
 

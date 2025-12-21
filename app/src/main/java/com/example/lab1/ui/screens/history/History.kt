@@ -36,6 +36,7 @@ import com.example.lab1.model.Chat
 import com.example.lab1.model.ChatMessage
 import com.example.lab1.model.ChatOverview
 import com.example.lab1.model.GeneratedImage
+import com.example.lab1.model.Message
 import com.example.lab1.model.Recommendation
 import com.example.lab1.model.UserMessage
 
@@ -165,7 +166,7 @@ fun ChatOverviewItem(chat: Chat, onClick: () -> Unit) {
 }
 
 @Composable
-fun UserMessageItem(message: UserMessage) {
+fun UserMessageItem(message: Message) {
     Card(
         modifier = Modifier
             .fillMaxWidth(),
@@ -180,7 +181,7 @@ fun UserMessageItem(message: UserMessage) {
 }
 
 @Composable
-fun AssistantMessageItem(message: ChatMessage) {
+fun AssistantMessageItem(message: Message) {
     Card(
         modifier = Modifier
             .fillMaxWidth(),

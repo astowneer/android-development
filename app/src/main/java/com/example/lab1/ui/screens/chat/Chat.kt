@@ -92,23 +92,23 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
     }
 }
 
-@Composable()
-fun ExisitingChatScreen(chatId: Int, viewModel: ChatHistoryViewModel = viewModel()) {
-    val chatHistory = viewModel.getChatHistory(chatId)
-
-    Text(text = "Chat ID: $chatId")
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(chatHistory) { item ->
-            when (item) {
-                is ChatItem.User -> UserMessageItem(item.message)
-                is ChatItem.Assistant -> AssistantMessageItem(item.message)
-            }
-        }
-    }
-}
+//@Composable()
+//fun ExisitingChatScreen(chatId: Int, viewModel: ChatHistoryViewModel = viewModel()) {
+//    val chatHistory = viewModel.getChatHistory(chatId)
+//
+//    Text(text = "Chat ID: $chatId")
+//    LazyColumn(
+//        modifier = Modifier.fillMaxSize().padding(16.dp),
+//        verticalArrangement = Arrangement.spacedBy(8.dp)
+//    ) {
+//        items(chatHistory) { item ->
+//            when (item) {
+//                is ChatItem.User -> UserMessageItem(item.message)
+//                is ChatItem.Assistant -> AssistantMessageItem(item.message)
+//            }
+//        }
+//    }
+//}
 
 @Composable
 fun ChatMainScreen(
@@ -133,16 +133,19 @@ fun ChatMainScreen(
             reverseLayout = true
         ) {
             items(messages, key = { it.id }) { msg ->
-                MessageBubble(
-                    message = msg,
-                    onEdit = {
-                        input = msg.text
-                        editingMessageId = msg.id
-                    },
-                    onDelete = {
-                        viewModel.deleteMessage(msg)
-                    }
-                )
+                if (msg.isUser) {
+                    MessageBubble(
+                        message = msg,
+                        onEdit = {
+                            input = msg.text
+                            editingMessageId = msg.id
+                        },
+                        onDelete = {
+                            viewModel.deleteMessage(msg)
+                        }
+                    )
+                }
+                else AssistantMessageItem(msg)
             }
         }
 
