@@ -39,7 +39,11 @@ import com.example.lab1.model.ChatItem
 import com.example.lab1.ui.screens.history.AssistantMessageItem
 import com.example.lab1.ui.screens.history.ChatHistoryViewModel
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -90,6 +94,7 @@ fun ChatScreen( navController: NavHostController, modifier: Modifier = Modifier)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatMainScreen(
     modifier: Modifier,
@@ -106,43 +111,64 @@ fun ChatMainScreen(
         viewModel.initChat(existingChatId)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            reverseLayout = true
-        ) {
-            items(messages, key = { it.id }) { msg ->
-                if (msg.isUser) {
-                    MessageBubble(
-                        message = msg,
-                        onEdit = {
-                            input = msg.text
-                            editingMessageId = msg.id
-                        },
-                        onDelete = {
-                            viewModel.deleteMessage(msg)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("") },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            editingMessageId = null
+                            input = ""
+                            viewModel.startNewChat()
                         }
-                    )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "New chat"
+                        )
+                    }
                 }
-                else AssistantMessageItem(msg)
-            }
+            )
         }
+    ) { paddingValues ->
+        Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
 
-        MessageInput(
-            text = input,
-            isEditing = editingMessageId != null,
-            onTextChange = { input = it },
-            onSend = {
-                if (editingMessageId != null) {
-                    viewModel.updateMessage(editingMessageId!!, input)
-                    editingMessageId = null
-                } else {
-                    viewModel.sendMessage(input)
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                reverseLayout = true
+            ) {
+                items(messages, key = { it.id }) { msg ->
+                    if (msg.isUser) {
+                        MessageBubble(
+                            message = msg,
+                            onEdit = {
+                                input = msg.text
+                                editingMessageId = msg.id
+                            },
+                            onDelete = {
+                                viewModel.deleteMessage(msg)
+                            }
+                        )
+                    } else AssistantMessageItem(msg)
                 }
-                input = ""
             }
-        )
+
+            MessageInput(
+                text = input,
+                isEditing = editingMessageId != null,
+                onTextChange = { input = it },
+                onSend = {
+                    if (editingMessageId != null) {
+                        viewModel.updateMessage(editingMessageId!!, input)
+                        editingMessageId = null
+                    } else {
+                        viewModel.sendMessage(input)
+                    }
+                    input = ""
+                }
+            )
+        }
     }
 }
 

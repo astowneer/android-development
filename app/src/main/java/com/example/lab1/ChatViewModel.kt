@@ -51,6 +51,11 @@ class Chat2ViewModel(application: Application) : AndroidViewModel(application) {
         _generatedImages.value = generatedImagesRepo.getLastGeneratedImages()
     }
 
+    fun startNewChat() {
+        _chatId.value = null
+        _messages.value = emptyList()
+    }
+
     fun deleteMessage(message: Message) {
         viewModelScope.launch {
             repo.deleteMessage(message)
